@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  billboard-app:
+    build: .
+    container_name: billboard-manager
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/database.sqlite
+      - MIN_RENTAL_DAYS=1
+      - MAX_RENTAL_DAYS=365
+    volumes:
+      - billboard-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/billboards"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  billboard-data:
+    driver: local
